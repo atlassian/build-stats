@@ -63,8 +63,8 @@ export default async function bambooBuilds(
   let resJson = JSON.parse(res.body);
   const allBuildData = resJson?.results?.result;
 
-  for (let buildData in allBuildData) {
-    limit(async () => {
+  for (const buildData of allBuildData || []) {
+    const request = limit(async () => {
       let build = toStandardBuildConfig(buildData);
       let filePath = path.join(buildsDir, `${build.id}.json`);
 
@@ -74,6 +74,7 @@ export default async function bambooBuilds(
 
       return fs.writeFile(filePath, JSON.stringify(build));
     });
+    requestPromises.push(request);
   }
 
   await Promise.all(requestPromises);
